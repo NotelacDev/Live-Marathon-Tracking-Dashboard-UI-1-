@@ -1,0 +1,638 @@
+# Live Marathon Tracking Dashboard UI (Complete Working Code)
+
+Save this as `index.html` and open in browser.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Marathon Tracking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            padding: 24px;
+            color: #111827;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .top-bar {
+            background: #fff;
+            padding: 28px;
+            border-radius: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1.4fr 1fr 1fr;
+            gap: 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .field label {
+            font-size: 15px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-box i {
+            position: absolute;
+            left: 15px;
+            top: 17px;
+            color: #9ca3af;
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 56px;
+            border: 1px solid #dbe1ea;
+            border-radius: 14px;
+            padding: 0 18px;
+            font-size: 15px;
+            background: #fff;
+            outline: none;
+        }
+
+        .input-box input {
+            padding-left: 45px;
+        }
+
+        .track-btn {
+            width: 100%;
+            height: 56px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 32px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .track-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 2fr 0.85fr;
+            gap: 22px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .live {
+            color: #16a34a;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .route-area {
+            position: relative;
+            height: 280px;
+            overflow: hidden;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .runner {
+            position: absolute;
+            font-size: 42px;
+            top: 100px;
+            left: 18%;
+            animation: runMove 12s linear infinite;
+        }
+
+        @keyframes runMove {
+            0% {
+                left: 5%;
+                top: 140px;
+            }
+
+            20% {
+                left: 22%;
+                top: 115px;
+            }
+
+            45% {
+                left: 40%;
+                top: 150px;
+            }
+
+            70% {
+                left: 62%;
+                top: 120px;
+            }
+
+            100% {
+                left: 83%;
+                top: 140px;
+            }
+        }
+
+        .point {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            border: 5px solid #f59e0b;
+        }
+
+        .start-point {
+            left: 3%;
+            top: 145px;
+            border-color: #22c55e;
+        }
+
+        .cp1 {
+            left: 22%;
+            top: 110px;
+        }
+
+        .cp2 {
+            left: 40%;
+            top: 145px;
+        }
+
+        .cp3 {
+            left: 63%;
+            top: 110px;
+        }
+
+        .cp4 {
+            left: 82%;
+            top: 145px;
+        }
+
+        .finish-point {
+            right: 2%;
+            top: 145px;
+            border-color: #ef4444;
+        }
+
+        .label {
+            position: absolute;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .lb1 {
+            left: 21%;
+            top: 78px;
+        }
+
+        .lb2 {
+            left: 39%;
+            top: 182px;
+        }
+
+        .lb3 {
+            left: 62%;
+            top: 78px;
+        }
+
+        .lb4 {
+            left: 81%;
+            top: 182px;
+        }
+
+        .start-text {
+            position: absolute;
+            left: 2%;
+            top: 182px;
+            font-weight: 700;
+        }
+
+        .finish-text {
+            position: absolute;
+            right: 0;
+            top: 182px;
+            font-weight: 700;
+        }
+
+        .progress-wrap {
+            margin-top: 10px;
+        }
+
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 38%;
+            height: 100%;
+            background: #2563eb;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .stat-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-box h5 {
+            font-size: 14px;
+            margin-bottom: 14px;
+            color: #6b7280;
+        }
+
+        .stat-box h2 {
+            font-size: 34px;
+        }
+
+        .side-card h3 {
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+
+        .detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #eef2f7;
+            font-size: 15px;
+        }
+
+        .detail strong {
+            color: #2563eb;
+        }
+
+        .updates .item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            margin-top: 5px;
+        }
+
+        .table-card {
+            margin-top: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 18px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f7;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        @media(max-width:1200px) {
+            .top-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width:700px) {
+            .top-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .heading {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="top-bar">
+
+            <div class="field">
+                <label>Select Event</label>
+                <select>
+                    <option>Pune Marathon 2026</option>
+                    <option>Mumbai Marathon</option>
+                    <option>Delhi Half Marathon</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Enter Name or BIB Number</label>
+                <div class="input-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search athlete or bib number">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Race Category</label>
+                <select>
+                    <option>21KM</option>
+                    <option>10KM</option>
+                    <option>5KM</option>
+                </select>
+            </div>
+
+            <div>
+                <button class="track-btn">
+                    <i class="fa-solid fa-location-arrow"></i>
+                    View Live Tracking
+                </button>
+            </div>
+
+        </div>
+
+        <div class="grid">
+
+            <div>
+
+                <div class="card">
+                    <div class="heading">
+                        <div>🔵 Live Tracking</div>
+                        <div class="live">● Live</div>
+                    </div>
+
+                    <div class="route-area">
+
+                        <svg viewBox="0 0 1000 300">
+                            <path d="M40 170 C180 220, 250 70, 400 170 S700 80, 930 170" stroke="#2563eb"
+                                stroke-width="12" fill="none" stroke-linecap="round" />
+                        </svg>
+
+                        <div class="point start-point"></div>
+                        <div class="point cp1"></div>
+                        <div class="point cp2"></div>
+                        <div class="point cp3"></div>
+                        <div class="point cp4"></div>
+                        <div class="point finish-point"></div>
+
+                        <div class="runner">🏃‍♂️</div>
+
+                        <div class="label lb1">5KM</div>
+                        <div class="label lb2">10KM</div>
+                        <div class="label lb3">15KM</div>
+                        <div class="label lb4">18KM</div>
+
+                        <div class="start-text">Start</div>
+                        <div class="finish-text">Finish</div>
+
+                    </div>
+
+                    <div class="progress-wrap">
+                        <div class="progress-head">
+                            <span>Progress</span>
+                            <span>8.2 km / 21.1 km (38%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="stats">
+
+                    <div class="stat-box">
+                        <h5>Distance Covered</h5>
+                        <h2>8.2</h2>
+                    </div>
+
+                    <div class="stat-box">
+                        <h5>Remaining Distance</h5>
+                        <h2>12.9</h2>
+                    </div>
+
+                    <div class="stat-box">
+                        <h5>Average Pace</h5>
+                        <h2>5:45</h2>
+                    </div>
+
+                    <div class="stat-box">
+                        <h5>Calories</h5>
+                        <h2>520</h2>
+                    </div>
+
+                    <div class="stat-box">
+                        <h5>Heart Rate</h5>
+                        <h2>152</h2>
+                    </div>
+
+                </div>
+
+                <div class="card table-card">
+                    <div class="heading">
+                        <div>🏆 Top 5 - 21KM</div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>BIB</th>
+                                <th>Name</th>
+                                <th>Distance</th>
+                                <th>Pace</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>1001</td>
+                                <td>Amit Verma</td>
+                                <td>15.2 KM</td>
+                                <td>5:06</td>
+                            </tr>
+
+                            <tr>
+                                <td>2</td>
+                                <td>1002</td>
+                                <td>Sandeep Yadav</td>
+                                <td>14.8 KM</td>
+                                <td>5:18</td>
+                            </tr>
+
+                            <tr>
+                                <td>3</td>
+                                <td>1024</td>
+                                <td>Rahul Sharma</td>
+                                <td>8.2 KM</td>
+                                <td>5:45</td>
+                            </tr>
+
+                            <tr>
+                                <td>4</td>
+                                <td>1005</td>
+                                <td>Vikas Singh</td>
+                                <td>7.8 KM</td>
+                                <td>6:05</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div>
+
+                <div class="card side-card">
+                    <h3>👤 Athlete Details</h3>
+
+                    <div class="detail"><span>Name</span><strong>Rahul Sharma</strong></div>
+                    <div class="detail"><span>BIB Number</span><strong>1024</strong></div>
+                    <div class="detail"><span>Category</span><strong>21KM</strong></div>
+                    <div class="detail"><span>Gender</span><strong>Male</strong></div>
+                    <div class="detail"><span>Current Distance</span><strong>8.2 KM</strong></div>
+                    <div class="detail"><span>Current Pace</span><strong>5:45/KM</strong></div>
+                    <div class="detail"><span>Est. Finish Time</span><strong>01:59:30</strong></div>
+                    <div class="detail"><span>Last Checkpoint</span><strong>CP 1</strong></div>
+                    <div class="detail"><span>Time at Last CP</span><strong>00:28:45</strong></div>
+
+                </div>
+
+                <div class="card updates" style="margin-top:22px;">
+                    <h3 style="font-size:28px;margin-bottom:20px;">📡 Live Updates</h3>
+
+                    <div id="live-feed">
+                        <div class="item">
+                            <div class="dot"></div>
+                            <div>Rahul crossed 5KM checkpoint</div>
+                        </div>
+
+                        <div class="item">
+                            <div class="dot"></div>
+                            <div>Pace improved in last 2KM</div>
+                        </div>
+
+                        <div class="item">
+                            <div class="dot"></div>
+                            <div>Runner reached hydration point</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const messages = [
+            "Rahul crossed 10KM checkpoint",
+            "Estimated finish time updated",
+            "Runner speed increased",
+            "Hydration point reached",
+            "Athlete entered final stage"
+        ];
+
+        let i = 0;
+
+        setInterval(() => {
+            const feed = document.getElementById('live-feed');
+
+            const div = document.createElement('div');
+            div.classList.add('item');
+
+            div.innerHTML = `
+<div class="dot"></div>
+<div>${messages[i]}</div>
+`;
+
+            feed.prepend(div);
+
+            i++;
+            if (i >= messages.length) {
+                i = 0;
+            }
+
+        }, 4000);
+    </script>
+
+</body>
+
+</html>
+```
